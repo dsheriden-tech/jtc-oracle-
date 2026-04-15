@@ -225,3 +225,89 @@ function resetOracle() {
   document.getElementById('input-container').style.display = 'block';
 }
 </script>
+<script>
+// ... (Keep your airportCoords database as is) ...
+
+function calculateAutoNM() {
+  const o = document.getElementById('origin').value.toUpperCase().trim();
+  const d = document.getElementById('dest').value.toUpperCase().trim();
+  if (airportCoords[o] && airportCoords[d]) {
+    const R = 3440.065; const r = Math.PI / 180;
+    const la1 = airportCoords[o][0] * r, la2 = airportCoords[d][0] * r;
+    const dla = (airportCoords[d][0] - airportCoords[o][0]) * r;
+    const dlo = (airportCoords[d][1] - airportCoords[o][1]) * r;
+    const a = Math.sin(dla/2)**2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dlo/2)**2;
+    document.getElementById('miles').value = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+  }
+}
+
+function runAudit() {
+  const cost = parseFloat(document.getElementById('netCost').value), mi = parseInt(document.getElementById('miles').value);
+  const ac = document.getElementById('aircraftType').value.toUpperCase(), dt = document.getElementById('missionDate').value;
+  const o = document.getElementById('origin').value.toUpperCase(), d = document.getElementById('dest').value.toUpperCase();
+  const mon = new Date(dt).getUTCMonth();
+
+  let asset = 8, cal = 0, loc = 0, hvi = 0, ev = 0;
+  
+  // 1. Asset
+  if (ac.match(/HAWKER|LEARJET|BEECH|PREMIER|ECLIPSE/)) asset = 12;
+  else if (ac.match(/PHENOM|PC12|CITATION|GULFSTREAM|CHALLENGER|GLOBAL|FALCON|PILATUS|TBM|KING AIR/)) asset = 5;
+
+  // 2. Calendar
+  cal = (mon === 10 || mon === 11) ? 3 : (mon === 0 || mon === 2 || mon === 3) ? 2 : 0;
+  
+  // 3. Location
+  loc = (['KASE','KEGE','KJAC','KCOD','KBZN','KONP','PHKO','PHOG','TUPJ','TISX','PANC'].includes(d)) ? 5 : (['KACK','KMVY','KHXD','KORF','KMQI','KEVB'].includes(d)) ? 3 : 0;
+  
+  // 4. HVI
+  let mts = ['KASE','KEGE','KJAC','KCOD','KBZN','KGJT'];
+  if ((mon === 11 || mon === 0 || mon === 1) && (mts.includes(d) || mts.includes(o))) hvi = 6;
+  else if (mon === 11 || mon === 0 || mon === 1) hvi = 3;
+  else if (mts.includes(d)) hvi = 2;
+
+  // 5. Event
+  let evs = {'2026-02-02':6,'2026-02-09':6,'2026-04-12':5,'2026-12-05':5};
+  if (evs[dt]) ev = evs[dt];
+
+  const score = asset + cal + loc + hvi + ev;
+  
+  // Update UI Labels
+  document.getElementById('costPerNM').innerText = '$' + (cost / (mi || 1)).toFixed(2);
+  document.getElementById('scsScore').innerText = score + '%';
+  document.getElementById('scsDollar').innerText = '$' + (cost * score / 100).toLocaleString(undefined,{maximumFractionDigits:0});
+  document.getElementById('workAsset').innerText = asset+'%'; 
+  document.getElementById('workCalendar').innerText = cal+'%';
+  document.getElementById('workLocation').innerText = loc+'%'; 
+  document.getElementById('workHVI').innerText = hvi+'%';
+  document.getElementById('workEvent').innerText = ev+'%'; 
+  document.getElementById('totalScoreLabel').innerText = 'Total Pricing Score: '+score+'%';
+
+  // Meter Needle
+  const pct = Math.min(Math.max((score - 5) / 30 * 100, 2), 98);
+  document.getElementById('meterNeedle').style.left = pct + '%';
+  
+  // Risk Label
+  const rl = document.getElementById('riskLabel');
+  rl.innerText = score <= 12 ? 'Low' : score <= 20 ? 'Moderate' : 'Elevated';
+  rl.className = 'risk-label ' + (score <= 12 ? 'low' : score <= 20 ? 'moderate' : 'elevated');
+  
+  // Advisory
+  const tier = asset <= 5 ? 'Tier A' : asset <= 8 ? 'Tier B' : 'Tier C';
+  let advisoryText = score <= 12 ? `The Oracle has inferred ${tier} for this mission. Low-volatility conditions. Lock in floor rate now.` : 
+                    score <= 20 ? `The Oracle has inferred ${tier} for this mission. Moderate risk factors. Guarantee activation recommended.` : 
+                    `ELEVATED RISK: ${tier} mission. Performance Guarantee strongly recommended before signing.`;
+  document.getElementById('advisoryText').innerText = advisoryText;
+
+  // Toggle View
+  document.getElementById('input-container').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+}
+
+function resetOracle() {
+  // Clear the results div and bring back the inputs
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('input-container').style.display = 'block';
+  // Optional: Scroll to top of the app
+  window.scrollTo(0, 0);
+}
+</script>

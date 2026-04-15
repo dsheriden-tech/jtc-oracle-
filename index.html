@@ -1,0 +1,227 @@
+<style>
+body { background: #eef2f7; color: #1e293b; font-family: 'Inter', sans-serif; padding: 20px; }
+#oracle-app { max-width: 580px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; border: 1px solid #e2e8f0; }
+.brand-tag { font-size: 10px; color: #2563eb; letter-spacing: 2px; margin-bottom: 10px; font-weight: bold; text-transform: uppercase; }
+h1 { font-size: 22px; margin: 0 0 20px 0; color: #0f172a; font-weight: 800; }
+.row { display: flex; gap: 15px; margin-top: 20px; }
+.field { flex: 1; display: flex; flex-direction: column; }
+label { font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 5px; font-weight: bold; }
+input { background: #f8fafc; border: 1px solid #e2e8f0; color: #0f172a; padding: 12px; border-radius: 6px; font-size: 14px; outline: none; }
+.readonly { background: #eff6ff; color: #2563eb; border-style: dashed; font-weight: bold; }
+button { width: 100%; padding: 16px; background: #2563eb; color: #ffffff; border: none; font-weight: 800; margin-top: 25px; border-radius: 6px; cursor: pointer; text-transform: uppercase; font-size: 13px; }
+button:hover { background: #1d4ed8; }
+.metric-grid { display: flex; gap: 12px; margin-top: 25px; }
+.card { flex: 1; background: #f8fafc; padding: 20px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; }
+.card h3 { font-size: 10px; color: #94a3b8; margin: 0 0 10px 0; text-transform: uppercase; }
+.card div { font-size: 18px; font-weight: bold; color: #2563eb; }
+.highlight { border-color: #2563eb; background: #eff6ff; }
+.risk-meter-section { margin-top: 20px; padding: 16px 0; }
+.meter-labels { display: flex; justify-content: flex-start; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: bold; }
+.risk-label { font-size: 12px; font-weight: 800; }
+.risk-label.low { color: #16a34a; }
+.risk-label.moderate { color: #d97706; }
+.risk-label.elevated { color: #dc2626; }
+.meter-track { position: relative; height: 12px; border-radius: 6px; overflow: hidden; display: flex; }
+.meter-zone { height: 100%; }
+.green-zone { width: 23%; background: #16a34a; }
+.amber-zone { width: 27%; background: #d97706; }
+.red-zone { width: 50%; background: #dc2626; }
+.meter-needle { position: absolute; top: -5px; width: 3px; height: 22px; background: #1e293b; border-radius: 2px; transform: translateX(-50%); transition: left 0.6s ease; box-shadow: 0 0 0 2px #ffffff; }
+.meter-scale { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: #94a3b8; }
+.back-work-section { background: #f8fafc; padding: 20px; border-radius: 10px; border: 1px dashed #cbd5e1; margin-top: 20px; }
+.back-work-section h4 { font-size: 10px; color: #64748b; text-transform: uppercase; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; margin-bottom: 12px; margin-top: 0; }
+.risk-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+.risk-list li { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1f5f9; color: #334155; }
+.risk-list li strong { color: #2563eb; }
+.total-score { text-align: right; font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 10px; }
+.disclaimer { font-size: 10px; color: #94a3b8; margin-top: 6px; }
+.advisory { background: #eff6ff; padding: 15px; border-radius: 8px; margin: 20px 0; font-size: 13px; color: #334155; border-left: 4px solid #2563eb; line-height: 1.6; }
+.button-group { display: flex; gap: 12px; }
+.cta { flex: 2; background: #0f172a; color: #ffffff; margin-top: 0; }
+.cta:hover { background: #1e293b; }
+.reset { flex: 1; background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; margin-top: 0; }
+.reset:hover { background: #e2e8f0; }
+</style>
+
+<div id="oracle-app">
+  <div class="header">
+    <div class="brand-tag">TIME CARD HOLDINGS — PATENT PENDING</div>
+    <h1>Oracle V3.2.1 Audit Simulator</h1>
+  </div>
+
+  <div id="input-container">
+    <div class="row">
+      <div class="field">
+        <label>Origin (ICAO)</label>
+        <input type="text" id="origin" value="KTEB" oninput="calculateAutoNM()">
+      </div>
+      <div class="field">
+        <label>Destination (ICAO)</label>
+        <input type="text" id="dest" value="KPBI" oninput="calculateAutoNM()">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Aircraft Type</label>
+        <input type="text" id="aircraftType" value="Hawker 400XP">
+      </div>
+      <div class="field">
+        <label>Nautical Miles (One Way)</label>
+        <input type="number" id="miles" value="1048" readonly class="readonly">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Net Flight Cost ($)</label>
+        <input type="number" id="netCost" value="20000">
+      </div>
+      <div class="field">
+        <label>Mission Date</label>
+        <input type="date" id="missionDate" value="2026-04-23">
+      </div>
+    </div>
+    <button onclick="runAudit()">Execute Oracle Audit</button>
+  </div>
+
+  <div id="results" style="display:none;">
+    <div class="metric-grid">
+      <div class="card"><h3>Atomic $/NM</h3><div id="costPerNM">--</div></div>
+      <div class="card highlight"><h3>SCS Score</h3><div id="scsScore">--</div></div>
+      <div class="card"><h3>SCS Fee</h3><div id="scsDollar">--</div></div>
+    </div>
+    <div class="risk-meter-section">
+      <div class="meter-labels">
+        <span>Mission Risk Profile</span>
+        <span id="riskLabel" class="risk-label">--</span>
+      </div>
+      <div class="meter-track">
+        <div class="meter-zone green-zone"></div>
+        <div class="meter-zone amber-zone"></div>
+        <div class="meter-zone red-zone"></div>
+        <div id="meterNeedle" class="meter-needle"></div>
+      </div>
+      <div class="meter-scale">
+        <span>5%</span><span>12%</span><span>20%</span><span>35%</span>
+      </div>
+    </div>
+    <div class="back-work-section">
+      <h4>Oracle Risk Attribution (The Back Work)</h4>
+      <ul class="risk-list">
+        <li><span>Asset Reliability (Inferred):</span> <strong id="workAsset">--</strong></li>
+        <li><span>Calendar Scarcity (Demand):</span> <strong id="workCalendar">--</strong></li>
+        <li><span>Location Complexity:</span> <strong id="workLocation">--</strong></li>
+        <li><span>HVI (Weather Volatility):</span> <strong id="workHVI">--</strong></li>
+        <li><span>Event Modifier:</span> <strong id="workEvent">--</strong></li>
+      </ul>
+      <div class="total-score" id="totalScoreLabel"></div>
+      <div class="disclaimer">*Calculated via Haversine Great Circle Protocol. Covers 150+ major hubs. Subject to operational routing variance.</div>
+    </div>
+    <div class="advisory" id="advisoryText"></div>
+    <div class="button-group">
+      <button class="cta" onclick="window.location.href='mailto:info@jettimecard.com?subject=Performance Guarantee Activation Request'">Activate Performance Guarantee</button>
+      <button class="reset" onclick="resetOracle()">New Audit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const airportCoords = {
+  "KPBI": [26.6832, -80.0956], "KMIA": [25.7959, -80.2870], "KOPF": [25.9070, -80.2784], "KFLL": [26.0726, -80.1527], "KFXE": [26.1973, -80.1707], "KTMB": [25.6479, -80.4328], "KORL": [28.5455, -81.3329], "KMCO": [28.4294, -81.3089], "KSRQ": [27.3954, -82.5544], "KTPA": [27.9755, -82.5332], "KPIE": [27.9102, -82.6874], "KRSW": [26.5362, -81.7552], "KAPF": [26.1526, -81.7753], "KBOW": [27.9434, -81.7834], "KEVB": [29.0557, -80.9487], "KDED": [29.0670, -81.2838], "KGNV": [29.6900, -82.2717], "KTLH": [30.3965, -84.3503], "KPNS": [30.4734, -87.1866], "KJAX": [30.4941, -81.6879], "KCRG": [30.3363, -81.5144], "KILM": [34.2706, -77.9026], "KMQI": [35.9190, -75.6955], "KRDU": [35.8776, -78.7875], "KCLT": [35.2140, -80.9431], "KGSP": [34.8957, -82.2189], "KCHS": [32.8986, -80.0405], "KHXD": [32.2244, -80.6975], "KSAV": [32.1276, -81.2021], "KATL": [33.6407, -84.4277], "KPDK": [33.8756, -84.3020], "KFTY": [33.7791, -84.5214], "KHSV": [34.6372, -86.7751], "KBHM": [33.5629, -86.7535], "KMOB": [30.6912, -88.2428], "KMSY": [29.9934, -90.2580], "KNEW": [30.0424, -90.0283], "KJAN": [32.3112, -90.0759],
+  "KTEB": [40.8501, -74.0608], "KHPN": [41.0670, -73.7076], "KFRG": [40.7288, -73.4134], "KJFK": [40.6413, -73.7781], "KLGA": [40.7772, -73.8726], "KEWR": [40.6895, -74.1745], "KBOS": [42.3656, -71.0096], "KBED": [42.4700, -71.2890], "KORH": [42.2673, -71.8757], "KBWI": [39.1754, -76.6683], "KDCA": [38.8521, -77.0377], "KIAD": [38.9445, -77.4558], "KJYO": [39.0798, -77.5578], "KHEF": [38.7214, -77.5153], "KRIC": [37.5052, -77.3197], "KORF": [36.8976, -76.0132], "KPHL": [39.8719, -75.2411], "KLOM": [40.1375, -75.2650], "KPVD": [41.7272, -71.4282], "KBDL": [41.9389, -72.6832], "KHVN": [41.2638, -72.8868], "KACK": [41.2531, -70.0602], "KMVY": [41.3931, -70.6154], "KASH": [42.7817, -71.5148], "KBTV": [44.4720, -73.1533], "KPWM": [43.6462, -70.3093],
+  "KORD": [41.9742, -87.9073], "KMDW": [41.7868, -87.7522], "KDPA": [41.9078, -88.2486], "KARR": [41.7719, -88.4757], "KGYY": [41.6163, -87.4128], "KDET": [42.4090, -83.0099], "KDTW": [42.2124, -83.3534], "KPTK": [42.6655, -83.4181], "KIND": [39.7173, -86.2944], "KHUF": [39.4515, -87.3076], "KCMH": [39.9980, -82.8919], "KCLE": [41.4117, -81.8498], "KBKL": [41.5175, -81.6833], "KCVG": [39.0488, -84.6678], "KMKE": [42.9472, -87.8966], "KMSN": [43.1399, -89.3375], "KMSP": [44.8848, -93.2223], "KSTP": [44.9345, -93.0600], "KSTL": [38.7487, -90.3700], "KCOU": [38.8181, -92.2196], "KMCI": [39.2976, -94.7139], "KOJC": [38.8476, -94.7376], "KOMA": [41.3032, -95.8941], "KFSD": [43.5820, -96.7419], "KBIS": [46.7727, -100.7467],
+  "KDAL": [32.8471, -96.8518], "KADS": [32.9686, -96.8364], "KDFW": [32.8998, -97.0403], "KHOU": [29.6454, -95.2789], "KIAH": [29.9902, -95.3368], "KDWH": [30.0618, -95.5528], "KSAT": [29.5337, -98.4698], "KAUS": [30.1945, -97.6699], "KEDC": [30.3974, -97.5663], "KCRP": [27.7704, -97.5012], "KELP": [31.8072, -106.3779], "KMAF": [31.9425, -102.2019], "KLBB": [33.6636, -101.8228], "KAMA": [35.2194, -101.7059],
+  "KLAX": [33.9425, -118.4081], "KVNY": [34.2098, -118.4899], "KSMO": [34.0158, -118.4509], "KLGB": [33.8177, -118.1516], "KSNA": [33.6757, -117.8682], "KSAN": [32.7336, -117.1897], "KMYF": [32.8159, -117.1396], "KSFO": [37.6213, -122.3790], "KOAK": [37.7213, -122.2208], "KSJC": [37.3626, -121.9290], "KPAO": [37.4611, -122.1151], "KSQL": [37.5119, -122.2497], "KCCR": [37.9897, -122.0569], "KSCK": [37.8942, -121.2377], "KSMF": [38.6954, -121.5908], "KRNO": [39.4991, -119.7681], "KVGT": [36.2107, -115.1941], "KLAS": [36.0840, -115.1537], "KHND": [35.9728, -115.1344], "KPHX": [33.4373, -112.0078], "KSDL": [33.6229, -111.9105], "KDVT": [33.6883, -112.0827], "KTUS": [32.1161, -110.9410],
+  "KDEN": [39.8561, -104.6737], "KAPA": [39.5701, -104.8492], "KCOS": [38.8059, -104.7009], "KASE": [39.2232, -106.8687], "KEGE": [39.6426, -106.9177], "KGJT": [39.1224, -108.5268], "KSLC": [40.7884, -111.9778], "KOGD": [41.1959, -112.0120], "KPVU": [40.2192, -111.7229], "KBZN": [45.7775, -111.1531], "KJAC": [43.6073, -110.7377], "KCOD": [44.5202, -109.0238], "KBIL": [45.8077, -108.5430], "KGTF": [47.4820, -111.3711],
+  "KGEG": [47.6199, -117.5339], "KSEA": [47.4502, -122.3088], "KBFI": [47.5300, -122.3019], "KRNT": [47.4931, -122.2163], "KPDX": [45.5887, -122.5975], "KHIO": [45.5404, -122.9498], "KONP": [44.5804, -124.0578],
+  "PANC": [61.1744, -149.9963], "PHNL": [21.3187, -157.9224], "PHOG": [20.8986, -156.4305], "PHKO": [19.7388, -156.0456], "TJSJ": [18.4394, -66.0018], "TUPJ": [18.4448, -64.5430], "TISX": [17.7019, -64.7985]
+};
+
+function calculateAutoNM() {
+  const o = document.getElementById('origin').value.toUpperCase().trim();
+  const d = document.getElementById('dest').value.toUpperCase().trim();
+  if (airportCoords[o] && airportCoords[d]) {
+    const R = 3440.065, r = Math.PI / 180;
+    const la1 = airportCoords[o][0] * r, la2 = airportCoords[d][0] * r;
+    const dla = (airportCoords[d][0] - airportCoords[o][0]) * r;
+    const dlo = (airportCoords[d][1] - airportCoords[o][1]) * r;
+    const a = Math.sin(dla/2)**2 + Math.cos(la1) * Math.cos(la2) * Math.sin(dlo/2)**2;
+    document.getElementById('miles').value = Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+  }
+}
+
+function runAudit() {
+  const cost = parseFloat(document.getElementById('netCost').value);
+  const mi = parseInt(document.getElementById('miles').value);
+  const ac = document.getElementById('aircraftType').value.toUpperCase();
+  const dt = document.getElementById('missionDate').value;
+  const o = document.getElementById('origin').value.toUpperCase().trim();
+  const d = document.getElementById('dest').value.toUpperCase().trim();
+  const mon = new Date(dt).getUTCMonth();
+
+  let asset = 8;
+  if (ac.match(/HAWKER|LEARJET|BEECH|PREMIER|ECLIPSE/)) asset = 12;
+  else if (ac.match(/PHENOM|PC12|CITATION|GULFSTREAM|CHALLENGER|GLOBAL|FALCON|PILATUS|TBM|KING AIR/)) asset = 5;
+
+  let cal = (mon === 10 || mon === 11) ? 3 : (mon === 0 || mon === 2 || mon === 3) ? 2 : 0;
+
+  let loc = 0;
+  if (['KASE','KEGE','KJAC','KCOD','KBZN','KONP','PHKO','PHOG','TUPJ','TISX','PANC'].includes(d)) loc = 5;
+  else if (['KACK','KMVY','KHXD','KORF','KMQI','KEVB'].includes(d)) loc = 3;
+
+  let hvi = 0;
+  const mts = ['KASE','KEGE','KJAC','KCOD','KBZN','KGJT'];
+  const winter = (mon === 11 || mon === 0 || mon === 1);
+  if (winter && (mts.includes(d) || mts.includes(o))) hvi = 6;
+  else if (winter) hvi = 3;
+  else if (mts.includes(d)) hvi = 2;
+
+  let ev = 0;
+  const evs = {'2026-02-02':6,'2026-02-09':6,'2026-04-09':5,'2026-04-10':5,'2026-04-11':5,'2026-04-12':5,'2026-12-03':5,'2026-12-04':5,'2026-12-05':5,'2026-12-06':5};
+  if (evs[dt]) ev = evs[dt];
+
+  const score = asset + cal + loc + hvi + ev;
+  const fee = (cost * score / 100).toLocaleString(undefined, {maximumFractionDigits: 0});
+
+  document.getElementById('input-container').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('costPerNM').innerText = '$' + (cost / mi).toFixed(2);
+  document.getElementById('scsScore').innerText = score + '%';
+  document.getElementById('scsDollar').innerText = '$' + fee;
+  document.getElementById('workAsset').innerText = asset + '%';
+  document.getElementById('workCalendar').innerText = cal + '%';
+  document.getElementById('workLocation').innerText = loc + '%';
+  document.getElementById('workHVI').innerText = hvi + '%';
+  document.getElementById('workEvent').innerText = ev + '%';
+  document.getElementById('totalScoreLabel').innerText = 'Total Pricing Score: ' + score + '%';
+
+  const pct = Math.min(Math.max((score - 5) / 30 * 100, 2), 98);
+  document.getElementById('meterNeedle').style.left = pct + '%';
+  const rl = document.getElementById('riskLabel');
+  rl.innerText = score <= 12 ? 'Low' : score <= 20 ? 'Moderate' : 'Elevated';
+  rl.className = 'risk-label ' + (score <= 12 ? 'low' : score <= 20 ? 'moderate' : 'elevated');
+
+  const tier = asset <= 5 ? 'Tier A (High Reliability)' : asset <= 8 ? 'Tier B (Standard)' : 'Tier C (Baseline)';
+  let advisory = '';
+  if (score <= 12) {
+    advisory = 'The Oracle has inferred ' + tier + ' for this mission. Low-volatility conditions detected — this is your optimal window to activate a Performance Guarantee at the floor rate of ' + score + '%. Rates increase with calendar, weather, and event conditions.';
+  } else if (score <= 20) {
+    advisory = 'The Oracle has inferred ' + tier + ' for this mission.';
+    if (cal > 0) advisory += ' Elevated demand period detected for this mission date.';
+    if (loc > 0) advisory += ' Location complexity flagged for this destination.';
+    if (hvi > 0) advisory += ' Weather volatility present for this route and season.';
+    advisory += ' Moderate risk detected — activating a Performance Guarantee is recommended to protect against recovery exposure.';
+  } else {
+    advisory = 'The Oracle has inferred ' + tier + ' for this mission.';
+    if (loc > 0) advisory += ' Significant location complexity detected.';
+    if (hvi >= 4) advisory += ' High weather volatility flagged for this route and season.';
+    if (ev > 0) advisory += ' Major event modifier active — recovery fleet will be constrained.';
+    advisory += ' Elevated risk profile detected. Activating a Performance Guarantee is strongly recommended before signing this charter.';
+  }
+  document.getElementById('advisoryText').innerText = advisory;
+}
+
+function resetOracle() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('input-container').style.display = 'block';
+}
+</script>
